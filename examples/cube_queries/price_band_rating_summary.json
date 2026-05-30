@@ -1,0 +1,29 @@
+{
+  "measures": [
+    "reviews.reviewCount",
+    "reviews.avgRating"
+  ],
+  "dimensions": [
+    "products.priceBand"
+  ],
+  "timeDimensions": [
+    {
+      "dimension": "reviews.reviewDate",
+      "dateRange": "Last 90 days"
+    }
+  ],
+  "filters": [
+    {
+      "member": "products.category",
+      "operator": "equals",
+      "values": [
+        "All Beauty"
+      ]
+    }
+  ],
+  "order": {
+    "reviews.reviewCount": "desc"
+  },
+  "limit": 10
+}
+

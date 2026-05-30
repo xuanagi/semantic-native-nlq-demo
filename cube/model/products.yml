@@ -1,0 +1,60 @@
+cubes:
+  - name: products
+    sql_table: mart.dim_products
+
+    measures:
+      - name: count
+        type: count
+
+    dimensions:
+      - name: productId
+        sql: product_id
+        type: string
+        primary_key: true
+
+      - name: asin
+        sql: asin
+        type: string
+
+      - name: title
+        sql: title
+        type: string
+
+      - name: brand
+        sql: brand
+        type: string
+
+      - name: category
+        sql: category
+        type: string
+
+      - name: mainCategory
+        sql: main_category
+        type: string
+
+      - name: price
+        sql: price
+        type: number
+
+      - name: priceBand
+        sql: price_band
+        type: string
+
+    segments:
+      - name: allBeauty
+        sql: "{CUBE}.category = 'All Beauty'"
+
+      - name: knownPriceBand
+        sql: "{CUBE}.price_band <> 'unknown'"
+
+      - name: premiumPriceBand
+        sql: "{CUBE}.price_band IN ('40-80', '80+')"
+
+    pre_aggregations:
+      - name: catalog_by_price_band
+        measures:
+          - CUBE.count
+        dimensions:
+          - CUBE.category
+          - CUBE.priceBand
+          - CUBE.brand

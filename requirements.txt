@@ -1,0 +1,10 @@
+datasets
+fastapi
+httpx
+lightgbm
+pandas
+psycopg[binary]
+pyarrow
+PyYAML
+scikit-learn
+uvicorn

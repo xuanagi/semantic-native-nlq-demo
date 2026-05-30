@@ -1,0 +1,47 @@
+- question: 最近 90 天 Beauty 类目里，哪些价格带评论增长最快？
+  intent: growth_by_price_band
+  measures:
+    - productDailyMetrics.reviewVelocity30dAvg
+    - productDailyMetrics.reviewCountSum
+  dimensions:
+    - products.priceBand
+- question: 最近 90 天 Beauty 类目里，哪些价格带既增长快又差评率上升？
+  intent: growth_and_negative_rate_by_price_band
+  measures:
+    - productDailyMetrics.reviewVelocity30dAvg
+    - productDailyMetrics.negativeReviewRateAvg
+    - productDailyMetrics.negativeRateChange30dAvg
+  dimensions:
+    - products.priceBand
+- question: 最近 90 天 Beauty 类目里，哪些商品的机会信号最高？
+  intent: high_opportunity_signal_products
+  measures:
+    - opportunityScores.overallOpportunityScoreAvg
+    - opportunityScores.demandScoreAvg
+  dimensions:
+    - opportunityScores.productId
+    - products.title
+- question: 最近 90 天 Beauty 类目里，哪些商品的质量风险信号最高？
+  intent: high_quality_risk_products
+  measures:
+    - productDailyMetrics.qualityRiskScoreAvg
+    - productDailyMetrics.negativeRateChange30dAvg
+  dimensions:
+    - productDailyMetrics.productId
+    - products.title
+- question: 最近 30 天 Beauty 类目里，哪些商品的高帮助度差评最多？
+  intent: helpful_negative_reviews_products
+  measures:
+    - reviews.reviewCount
+    - reviews.helpfulVoteTotal
+  dimensions:
+    - products.productId
+    - products.title
+- question: 最近 30 天 Beauty 类目里，哪些商品的已验证购买评论占比最高？
+  intent: highest_verified_review_rate_products
+  measures:
+    - reviews.verifiedReviewRate
+    - reviews.reviewCount
+  dimensions:
+    - products.productId
+    - products.title

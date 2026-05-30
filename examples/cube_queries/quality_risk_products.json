@@ -1,0 +1,35 @@
+{
+  "measures": [
+    "productDailyMetrics.qualityRiskScoreAvg",
+    "productDailyMetrics.negativeRateChange30dAvg",
+    "productDailyMetrics.avgRatingAvg",
+    "productDailyMetrics.reviewVelocity30dAvg"
+  ],
+  "dimensions": [
+    "productDailyMetrics.productId",
+    "products.title",
+    "products.priceBand"
+  ],
+  "timeDimensions": [
+    {
+      "dimension": "productDailyMetrics.date",
+      "dateRange": "Last 90 days"
+    }
+  ],
+  "filters": [
+    {
+      "member": "products.category",
+      "operator": "equals",
+      "values": [
+        "All Beauty"
+      ]
+    }
+  ],
+  "segments": [
+    "productDailyMetrics.risingNegativeRate"
+  ],
+  "order": {
+    "productDailyMetrics.qualityRiskScoreAvg": "desc"
+  },
+  "limit": 10
+}

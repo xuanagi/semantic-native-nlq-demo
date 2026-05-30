@@ -1,0 +1,94 @@
+cubes:
+  - name: reviews
+    sql_table: mart.fact_reviews
+
+    joins:
+      - name: products
+        sql: "{CUBE}.product_id = {products}.product_id"
+        relationship: many_to_one
+
+    measures:
+      - name: reviewCount
+        type: count
+
+      - name: avgRating
+        sql: rating
+        type: avg
+
+      - name: negativeReviewCount
+        sql: CASE WHEN {CUBE}.rating <= 2 THEN 1 ELSE 0 END
+        type: sum
+
+      - name: negativeReviewRate
+        sql: "1.0 * {negativeReviewCount} / NULLIF({reviewCount}, 0)"
+        type: number
+
+      - name: verifiedReviewCount
+        sql: CASE WHEN {CUBE}.verified_purchase THEN 1 ELSE 0 END
+        type: sum
+
+      - name: verifiedReviewRate
+        sql: "1.0 * {verifiedReviewCount} / NULLIF({reviewCount}, 0)"
+        type: number
+
+      - name: helpfulVoteTotal
+        sql: helpful_votes
+        type: sum
+
+    dimensions:
+      - name: reviewId
+        sql: review_id
+        type: string
+        primary_key: true
+
+      - name: productId
+        sql: product_id
+        type: string
+
+      - name: reviewTitle
+        sql: review_title
+        type: string
+
+      - name: reviewText
+        sql: review_text
+        type: string
+
+      - name: verifiedPurchase
+        sql: verified_purchase
+        type: boolean
+
+      - name: reviewDate
+        sql: review_date
+        type: time
+
+    segments:
+      - name: negativeReviews
+        sql: "{CUBE}.rating <= 2"
+
+      - name: verifiedReviews
+        sql: "{CUBE}.verified_purchase = true"
+
+      - name: helpfulReviews
+        sql: "{CUBE}.helpful_votes >= 5"
+
+    pre_aggregations:
+      - name: product_review_quality_daily
+        measures:
+          - CUBE.reviewCount
+          - CUBE.avgRating
+          - CUBE.negativeReviewCount
+          - CUBE.verifiedReviewCount
+          - CUBE.helpfulVoteTotal
+        dimensions:
+          - CUBE.productId
+          - products.title
+          - products.category
+          - products.priceBand
+          - CUBE.verifiedPurchase
+        time_dimension: CUBE.reviewDate
+        granularity: day
+        partition_granularity: day
+        refresh_key:
+          every: 1 day
+          incremental: true
+          update_window: 30 day

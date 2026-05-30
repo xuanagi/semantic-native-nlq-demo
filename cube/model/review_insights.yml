@@ -1,0 +1,109 @@
+cubes:
+  - name: reviewInsights
+    sql_table: mart.fact_review_insights
+
+    joins:
+      - name: products
+        sql: "{CUBE}.product_id = {products}.product_id"
+        relationship: many_to_one
+
+      - name: reviews
+        sql: "{CUBE}.review_id = {reviews}.review_id"
+        relationship: many_to_one
+
+    measures:
+      - name: insightCount
+        type: count
+
+      - name: negativeInsightCount
+        sql: CASE WHEN {CUBE}.sentiment_label = 'negative' THEN 1 ELSE 0 END
+        type: sum
+
+      - name: highHelpfulInsightCount
+        sql: CASE WHEN {CUBE}.is_high_helpful THEN 1 ELSE 0 END
+        type: sum
+
+      - name: verifiedInsightCount
+        sql: CASE WHEN {CUBE}.is_verified_purchase THEN 1 ELSE 0 END
+        type: sum
+
+    dimensions:
+      - name: rowId
+        sql: "({CUBE}.review_id || '::' || {CUBE}.model_name || '::' || {CUBE}.model_version)"
+        type: string
+        primary_key: true
+
+      - name: reviewId
+        sql: review_id
+        type: string
+
+      - name: productId
+        sql: product_id
+        type: string
+
+      - name: reviewDate
+        sql: review_date
+        type: time
+
+      - name: sentimentLabel
+        sql: sentiment_label
+        type: string
+
+      - name: aspect
+        sql: aspect
+        type: string
+
+      - name: painPoint
+        sql: pain_point
+        type: string
+
+      - name: evidenceSpan
+        sql: evidence_span
+        type: string
+
+      - name: isHighHelpful
+        sql: is_high_helpful
+        type: boolean
+
+      - name: isVerifiedPurchase
+        sql: is_verified_purchase
+        type: boolean
+
+      - name: modelName
+        sql: model_name
+        type: string
+
+      - name: modelVersion
+        sql: model_version
+        type: string
+
+    segments:
+      - name: negativeEvidence
+        sql: "{CUBE}.sentiment_label = 'negative'"
+
+      - name: helpfulEvidence
+        sql: "{CUBE}.is_high_helpful = true"
+
+      - name: verifiedEvidence
+        sql: "{CUBE}.is_verified_purchase = true"
+
+    pre_aggregations:
+      - name: product_pain_point_daily_rollup
+        measures:
+          - CUBE.insightCount
+          - CUBE.negativeInsightCount
+          - CUBE.highHelpfulInsightCount
+        dimensions:
+          - CUBE.productId
+          - products.title
+          - products.category
+          - CUBE.aspect
+          - CUBE.painPoint
+          - CUBE.sentimentLabel
+        time_dimension: CUBE.reviewDate
+        granularity: day
+        partition_granularity: day
+        refresh_key:
+          every: 1 day
+          incremental: true
+          update_window: 30 day

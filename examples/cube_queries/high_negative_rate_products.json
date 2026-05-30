@@ -1,0 +1,29 @@
+{
+  "measures": [
+    "productDailyMetrics.negativeReviewRateAvg",
+    "productDailyMetrics.reviewCountSum"
+  ],
+  "dimensions": [
+    "productDailyMetrics.productId",
+    "products.title"
+  ],
+  "timeDimensions": [
+    {
+      "dimension": "productDailyMetrics.date",
+      "dateRange": "Last 30 days"
+    }
+  ],
+  "filters": [
+    {
+      "member": "products.category",
+      "operator": "equals",
+      "values": [
+        "All Beauty"
+      ]
+    }
+  ],
+  "order": {
+    "productDailyMetrics.negativeReviewRateAvg": "desc"
+  },
+  "limit": 10
+}

@@ -1,0 +1,81 @@
+cubes:
+  - name: modelScores
+    sql_table: mart.fact_model_scores
+
+    joins:
+      - name: products
+        sql: "{CUBE}.product_id = {products}.product_id"
+        relationship: many_to_one
+
+    measures:
+      - name: rowCount
+        type: count
+
+      - name: riskProbabilityAvg
+        sql: risk_probability
+        type: avg
+
+      - name: highRiskCount
+        sql: CASE WHEN {CUBE}.risk_label THEN 1 ELSE 0 END
+        type: sum
+
+    dimensions:
+      - name: rowId
+        sql: "({CUBE}.product_id || '::' || {CUBE}.anchor_date::text || '::' || {CUBE}.model_name || '::' || {CUBE}.model_version)"
+        type: string
+        primary_key: true
+
+      - name: productId
+        sql: product_id
+        type: string
+
+      - name: category
+        sql: category
+        type: string
+
+      - name: anchorDate
+        sql: anchor_date
+        type: time
+
+      - name: modelName
+        sql: model_name
+        type: string
+
+      - name: modelVersion
+        sql: model_version
+        type: string
+
+      - name: targetName
+        sql: target_name
+        type: string
+
+      - name: riskLabel
+        sql: risk_label
+        type: boolean
+
+      - name: reason
+        sql: reason
+        type: string
+
+    segments:
+      - name: highRisk
+        sql: "{CUBE}.risk_label = true"
+
+    pre_aggregations:
+      - name: model_risk_daily_rollup
+        measures:
+          - CUBE.riskProbabilityAvg
+          - CUBE.highRiskCount
+        dimensions:
+          - CUBE.productId
+          - products.title
+          - products.category
+          - products.priceBand
+          - CUBE.reason
+        time_dimension: CUBE.anchorDate
+        granularity: day
+        partition_granularity: day
+        refresh_key:
+          every: 1 day
+          incremental: true
+          update_window: 30 day

@@ -1,0 +1,30 @@
+{
+  "measures": [
+    "productDailyMetrics.reviewVelocity30dAvg",
+    "productDailyMetrics.avgRatingAvg"
+  ],
+  "dimensions": [
+    "productDailyMetrics.productId",
+    "products.title",
+    "products.priceBand"
+  ],
+  "timeDimensions": [
+    {
+      "dimension": "productDailyMetrics.date",
+      "dateRange": "Last 90 days"
+    }
+  ],
+  "filters": [
+    {
+      "member": "products.category",
+      "operator": "equals",
+      "values": [
+        "All Beauty"
+      ]
+    }
+  ],
+  "order": {
+    "productDailyMetrics.reviewVelocity30dAvg": "desc"
+  },
+  "limit": 20
+}

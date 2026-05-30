@@ -1,0 +1,97 @@
+cubes:
+  - name: opportunityScores
+    sql_table: mart.fact_opportunity_scores
+
+    joins:
+      - name: products
+        sql: "{CUBE}.product_id = {products}.product_id"
+        relationship: many_to_one
+
+    measures:
+      - name: rowCount
+        type: count
+
+      - name: demandScoreAvg
+        sql: demand_score
+        type: avg
+
+      - name: painScoreAvg
+        sql: pain_score
+        type: avg
+
+      - name: competitionScoreAvg
+        sql: competition_score
+        type: avg
+
+      - name: priceOpportunityScoreAvg
+        sql: price_opportunity_score
+        type: avg
+
+      - name: contentOpportunityScoreAvg
+        sql: content_opportunity_score
+        type: avg
+
+      - name: overallOpportunityScoreAvg
+        sql: overall_opportunity_score
+        type: avg
+
+      - name: negativeInsight90dAvg
+        sql: negative_insight_90d
+        type: avg
+
+      - name: highHelpfulNegativeInsight90dAvg
+        sql: high_helpful_negative_insight_90d
+        type: avg
+
+    dimensions:
+      - name: rowId
+        sql: "({CUBE}.product_id || '::' || {CUBE}.date::text)"
+        type: string
+        primary_key: true
+
+      - name: productId
+        sql: product_id
+        type: string
+
+      - name: category
+        sql: category
+        type: string
+
+      - name: date
+        sql: date
+        type: time
+
+      - name: reason
+        sql: reason
+        type: string
+
+    segments:
+      - name: evidenceBacked
+        sql: "COALESCE({CUBE}.high_helpful_negative_insight_90d, 0) > 0"
+
+      - name: highPotential
+        sql: "COALESCE({CUBE}.overall_opportunity_score, 0) >= 25"
+
+    pre_aggregations:
+      - name: product_opportunity_daily_rollup
+        measures:
+          - CUBE.demandScoreAvg
+          - CUBE.painScoreAvg
+          - CUBE.competitionScoreAvg
+          - CUBE.priceOpportunityScoreAvg
+          - CUBE.contentOpportunityScoreAvg
+          - CUBE.overallOpportunityScoreAvg
+          - CUBE.negativeInsight90dAvg
+          - CUBE.highHelpfulNegativeInsight90dAvg
+        dimensions:
+          - CUBE.productId
+          - products.title
+          - products.category
+          - products.priceBand
+        time_dimension: CUBE.date
+        granularity: day
+        partition_granularity: day
+        refresh_key:
+          every: 1 day
+          incremental: true
+          update_window: 30 day

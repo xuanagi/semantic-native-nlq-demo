@@ -1,0 +1,17 @@
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.idea/
+.vscode/
+.coverage
+htmlcov/
+dist/
+build/
+node_modules/
+.env
+.local/
+cube/.cubestore/
+data/raw/amazon_reviews_2023/raw_*/
+data/raw/amazon_reviews_2023/*.parquet

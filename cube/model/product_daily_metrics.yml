@@ -1,0 +1,125 @@
+cubes:
+  - name: productDailyMetrics
+    sql_table: mart.fact_product_daily_metrics
+
+    joins:
+      - name: products
+        sql: "{CUBE}.product_id = {products}.product_id"
+        relationship: many_to_one
+
+    measures:
+      - name: reviewCountSum
+        sql: review_count
+        type: sum
+
+      - name: avgRatingAvg
+        sql: avg_rating
+        type: avg
+
+      - name: negativeReviewCountSum
+        sql: negative_review_count
+        type: sum
+
+      - name: negativeReviewRateAvg
+        sql: negative_review_rate
+        type: avg
+
+      - name: reviewVelocity7dAvg
+        sql: review_velocity_7d
+        type: avg
+
+      - name: reviewVelocity30dAvg
+        sql: review_velocity_30d
+        type: avg
+
+      - name: ratingChange30dAvg
+        sql: rating_change_30d
+        type: avg
+
+      - name: negativeRateChange30dAvg
+        sql: negative_rate_change_30d
+        type: avg
+
+      - name: qualityRiskScoreAvg
+        sql: |
+          LEAST(COALESCE({CUBE}.review_velocity_30d, 0), 30) * 1.5
+          + GREATEST(COALESCE({CUBE}.negative_rate_change_30d, 0), 0) * 100
+          + GREATEST(4.2 - COALESCE({CUBE}.avg_rating, 0), 0) * 12
+        type: avg
+
+      - name: opportunitySignalScoreAvg
+        sql: |
+          LEAST(COALESCE({CUBE}.review_velocity_30d, 0), 30) * 2
+          + GREATEST(COALESCE({CUBE}.avg_rating, 0) - 4.0, 0) * 18
+          - GREATEST(COALESCE({CUBE}.negative_review_rate, 0) - 0.15, 0) * 80
+        type: avg
+
+    dimensions:
+      - name: rowId
+        sql: "({CUBE}.product_id || '::' || {CUBE}.date::text)"
+        type: string
+        primary_key: true
+
+      - name: productId
+        sql: product_id
+        type: string
+
+      - name: date
+        sql: date
+        type: time
+
+    segments:
+      - name: activeDays
+        sql: "{CUBE}.review_count > 0"
+
+      - name: risingNegativeRate
+        sql: "COALESCE({CUBE}.negative_rate_change_30d, 0) > 0"
+
+      - name: decliningRating
+        sql: "COALESCE({CUBE}.rating_change_30d, 0) < 0"
+
+    pre_aggregations:
+      - name: price_band_daily_rollup
+        measures:
+          - CUBE.reviewCountSum
+          - CUBE.avgRatingAvg
+          - CUBE.negativeReviewCountSum
+          - CUBE.negativeReviewRateAvg
+          - CUBE.reviewVelocity30dAvg
+          - CUBE.negativeRateChange30dAvg
+          - CUBE.opportunitySignalScoreAvg
+          - CUBE.qualityRiskScoreAvg
+        dimensions:
+          - products.category
+          - products.priceBand
+        time_dimension: CUBE.date
+        granularity: day
+        partition_granularity: day
+        refresh_key:
+          every: 1 day
+          incremental: true
+          update_window: 30 day
+
+      - name: product_daily_rollup
+        measures:
+          - CUBE.reviewCountSum
+          - CUBE.avgRatingAvg
+          - CUBE.negativeReviewRateAvg
+          - CUBE.reviewVelocity7dAvg
+          - CUBE.reviewVelocity30dAvg
+          - CUBE.ratingChange30dAvg
+          - CUBE.negativeRateChange30dAvg
+          - CUBE.opportunitySignalScoreAvg
+          - CUBE.qualityRiskScoreAvg
+        dimensions:
+          - CUBE.productId
+          - products.title
+          - products.category
+          - products.priceBand
+        time_dimension: CUBE.date
+        granularity: day
+        partition_granularity: day
+        refresh_key:
+          every: 1 day
+          incremental: true
+          update_window: 30 day
